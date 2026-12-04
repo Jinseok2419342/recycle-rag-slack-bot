@@ -404,9 +404,10 @@ try:
 except OSError:
     tracked = []
 if tracked:
-    bad = [f for f in tracked if f.lower().endswith((".pdf", ".hwp")) or f.rsplit("/", 1)[-1] in (".env", "memo.json")
-           or f.startswith(("index", "venv/", "old_codes/"))]
-    T(not bad, f"저장소에 RAG 자료 원본(PDF) · .env · memo.json · 인덱스 · venv 가 없음 (git ls-files {len(tracked)}개)" + (f" — {bad}" if bad else ""))
+    # report/ 는 우리가 쓴 최종 보고서(PDF · Word) — RAG 자료가 아니므로 PDF 검사에서 뺀다 (SPEC 13-1 t)
+    bad = [f for f in tracked if (f.lower().endswith((".pdf", ".hwp")) and not f.startswith("report/"))
+           or f.rsplit("/", 1)[-1] in (".env", "memo.json") or f.startswith(("index", "venv/", "old_codes/"))]
+    T(not bad, f"저장소에 RAG 자료 원본(PDF) · .env · memo.json · 인덱스 · venv 가 없음 (git ls-files {len(tracked)}개 · report/ 의 보고서는 제외)" + (f" — {bad}" if bad else ""))
 else:
     print("  ℹ️ git 저장소가 아니라(압축 파일로 받음 등) «올리지 말 것» 검사는 건너뜀")
 import shutil; shutil.rmtree(TMP, ignore_errors=True)

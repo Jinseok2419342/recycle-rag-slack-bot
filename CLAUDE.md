@@ -315,7 +315,7 @@ recycle-rag-slack-bot/             ← git 저장소 맨 위 (github.com/Jinseok
 ├── questions.py                   ← 평가 문항 30개 (+ 자기 검사)
 ├── evaluate.py                    ← retrieval | answer | photo | prep-photos → eval_results/
 ├── requirements.txt · .env.example
-├── tests/offline_check.py         ← 모델 없이 코드 경로 확인 (101항목 · 2026-12-04 — 이어 묻기 · MCP 메모 · .env.example 값 없음 · 저장소에 PDF 없음 포함)
+├── tests/offline_check.py         ← 모델 없이 코드 경로 확인 (101항목 · 2026-12-04 — 이어 묻기 · MCP 메모 · .env.example 값 없음 · 저장소에 자료 PDF 없음(report/ 제외) 포함)
 ├── docs/architecture.md           ← 구성도 · 프로세스 · 흐름도 (사진 흐름 포함)
 ├── docs/scenarios.md              ← 가상 시나리오 10개 (9 · 10 = 사진)
 ├── docs/photo-feature-plan.md     ← 사진으로 묻기 — 맨 위 «결과»(2026-11-24) + 아래는 2026-11-20 계획 그대로

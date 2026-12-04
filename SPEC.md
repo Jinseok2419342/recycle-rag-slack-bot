@@ -96,7 +96,7 @@ git status --short      # .env 가 목록에 없어야 함
 | 파이썬 | `..\venv\Scripts\python.exe` — Python 3.13.3 |
 | 패키지 | langchain 1.4.0 · langchain-core 1.6.2 · langchain-community 0.4.2 · langchain-classic 1.0.8 · langchain-ollama 1.1.0 · langchain-text-splitters 1.1.3 · langsmith 0.14.3 · faiss-cpu 1.15.1 · pypdf 6.21.4 · slack_bolt 1.30.0 · slack_sdk 3.45.0 · python-dotenv 1.2.3 |
 | Ollama | 0.32.14 |
-| 문서 | `data/분리배출_가이드라인.pdf` (4.8MB · 36쪽 · 2026-12-04 부터 gitignore — 13-1 s) · `data/분리배출_QA사례100_2026.pdf` (68.9MB · 52쪽 · gitignore 됨) — **둘 다 있음** (받는 법 `data/README.md`) |
+| 문서 | `data/분리배출_가이드라인.pdf` (4.8MB · 36쪽 · gitignore — 13-1 s) · `data/분리배출_QA사례100_2026.pdf` (68.9MB · 52쪽 · gitignore 됨) — **둘 다 있음** (받는 법 `data/README.md`) |
 
 필요한 패키지는 전부 설치돼 있습니다. 새 패키지를 추가하지 않습니다.
 
@@ -1040,7 +1040,7 @@ python evaluate.py answer --model gemma3:4b               # (선택) 수업 기�
 1. 확인된 환경 (2-1절 표에서 OS · GPU · 파이썬 · Ollama · 주요 패키지 버전)
 2. 저장소 받기 → 가상환경 → `pip install -r requirements.txt`
 3. 모델 받기 (`ollama pull` 2줄) + `ollama list` 로 확인
-4. 문서 받기 — 두 PDF 모두 `data/README.md` 의 `Invoke-WebRequest` 명령 (가이드라인도 2026-12-04 부터 저장소에 없음 — 13-1 s)
+4. 문서 받기 — 두 PDF 모두 `data/README.md` 의 `Invoke-WebRequest` 명령 (두 문서 모두 저장소에 없음 — 13-1 s)
 5. 루트 `.env` — `.env.example` 을 가리키고 필요한 키 **이름만** (값 예시는 `xoxb-…`) · `LANGSMITH_TRACING=true`
 6. 슬랙 앱 준비 — Socket Mode · 이벤트 2개 · 권한 3개 (2-2절 5번)
 7. `python build_index.py --show` → `python build_index.py` (기대 출력 몇 줄)
@@ -1203,7 +1203,8 @@ CONTEXT «범위 밖» 9항목은 그대로 유효합니다. 구현 중 유혹�
 | q | 1장 범위 밖 «대화 기억(멀티턴)» | **🔗 이어 묻기** (2026-11-27 · 13주차 최종 제출 기준 «같은 스레드 이어 묻기 1개»): `rag_backend` 에 `FOLLOW_UP` · `contextualize_run`(trace `contextualize`) · `ask_full(…, history=)` · `대화` 터미널 모드, `slack_rag_bot` 에 스레드 기억(키 = 채널-스레드ts · 최근 3번 · 스레드 500개). `ask()` 는 그대로 3개를 돌려줌(평가용). `offline_check` 84항목 | 13주차 기준 코드 `slack_bot/bot_graph.py` 의 `contextualize` 와 같은 방식 — «그럼 · 그거 …» 가 있을 때만 다시 쓰고, 원래 낱말(조사를 뗀 것)이 사라지면 원문. 기준 코드의 `_words` 는 «보조배터리는요» 처럼 조사가 붙은 낱말이 안 맞아 조사 떼기를 더함. 실측 CONTEXT 부록 H |
 | r | 0-2절 «MCP · LangGraph 안 씀» | **📝 MCP 도구** (2026-11-27 · 13주차 최종 제출 기준 «MCP 도구 1개 이상» 권장 · 사용자 결정): 새 파일 `mcp_server.py`(FastMCP · `show_memos` · `add_memo` · `delete_memo` · `memo.json`) · `memo_agent.py`(`langchain.mcp.MCPAdapter` + `PythonStdioTransport` · gemma4:e4b `bind_tools` · 왕복 1번 · «지워 · 삭제» 없는 삭제 막기 · 목록은 결과 그대로) · 슬랙 `메모` 앞말 갈래 · `대화` 모드 · `rag_backend.new_llm()` · `requirements.txt` 에 `langchain[mcp]`. LangGraph 는 여전히 안 씀. `offline_check` 96항목 | 기준 코드(`slack_bot/`)와 같은 모양이되 도구 모델은 gemma4:e4b(도구 호출 지원 · VRAM 추가 없음), LLM 분류 대신 앞말로 갈라 RAG 경로를 바꾸지 않음. 실측 CONTEXT 부록 I |
 | p | 0장 «`.env` 는 수업 저장소 것을 그대로 써도 됨» | `config.py` 가 `LANGSMITH_PROJECT` 를 정한 뒤 `LANGSMITH_AGENT_ID` · `LANGSMITH_AGENT_ENVIRONMENT` 를 `os.environ` 에서 지움 (2026-11-27) | 수업 7주차 실습의 `.env` 에 이 두 키가 있으면 langsmith 0.16 이 «프로젝트와 주소가 둘 다» 라며 `EnvAddressError` 로 trace 를 버림 — `offline_check.py` 가 trace 0건으로 실패해 발견. 이 봇은 프로젝트 이름으로만 추적 |
-| s | 2-1절 «문서 2건 — 둘 다 있음» · 3-1절 `.gitignore` · `.env.example` · 6-3절 `--show` | **14주차 «최종 제출 안내»(12-01 · 12-02) 맞춤** (2026-12-04 · 사용자 결정): ① 가이드라인 PDF 를 저장소에서 뺌(`git rm --cached` · `/data/*.pdf` · 받는 법 `data/README.md`) ② `.env.example` 은 키 이름만 · 값은 모두 비움(코드가 읽는 키 19개 + `LANGSMITH_API_KEY`) ③ `config.env(key, 기본값)` — 빈 값도 «없음» 으로 보고 기본값 ④ `build_index.py --show` · `--check` 맨 위에 **파일별 Document 수 → 청크 수** 줄(`print_inputs`) ⑤ `langchain-community` 의 «sunset» DeprecationWarning 을 `config.py` 에서 가림 ⑥ `offline_check.py` +5항목(파일별 Document 수 · `.env.example` 값 없음 · 키 빠짐 없음 · 빈 값이면 기본값 · 저장소에 PDF · `.env` · 인덱스 없음) → **101항목** | 안내 4절 «내 RAG 자료 원본 · 값이 남은 `.env.example` 을 올리면 감점» · 0절 «직접 개발했다면 파일별 Document 수 · 청크 수 · metadata 를 내 코드로». `.env.example` 을 그대로 `.env` 로 복사하면 `load_dotenv` 가 `RECYCLE_MODEL=` 을 빈 문자열로 넣어 `os.getenv(key, 기본값)` 이 `""` 를 돌려주므로 ③ 이 필요. 가이드라인은 같은 주소에서 받은 파일이 sha256 까지 같음을 확인. 커밋 기록의 옛 PDF 는 그대로 둠(기록을 다시 쓰지 않음 · 사용자 결정). 검색 · 답 로직은 0줄 변경 |
+| s | 2-1절 «문서 2건 — 둘 다 있음» · 3-1절 `.gitignore` · `.env.example` · 6-3절 `--show` | **14주차 «최종 제출 안내»(12-01 · 12-02) 맞춤** (2026-12-04 · 사용자 결정): ① RAG 자료 PDF 2건 모두 저장소 밖(`/data/*.pdf` · 받는 법 `data/README.md`) ② `.env.example` 은 키 이름만 · 값은 모두 비움(코드가 읽는 키 19개 + `LANGSMITH_API_KEY`) ③ `config.env(key, 기본값)` — 빈 값도 «없음» 으로 보고 기본값 ④ `build_index.py --show` · `--check` 맨 위에 **파일별 Document 수 → 청크 수** 줄(`print_inputs`) ⑤ `langchain-community` 의 «sunset» DeprecationWarning 을 `config.py` 에서 가림 ⑥ `offline_check.py` +5항목(파일별 Document 수 · `.env.example` 값 없음 · 키 빠짐 없음 · 빈 값이면 기본값 · 저장소에 PDF · `.env` · 인덱스 없음) → **101항목** | 안내 4절 «내 RAG 자료 원본 · 값이 남은 `.env.example` 을 올리면 감점» · 0절 «직접 개발했다면 파일별 Document 수 · 청크 수 · metadata 를 내 코드로». `.env.example` 을 그대로 `.env` 로 복사하면 `load_dotenv` 가 `RECYCLE_MODEL=` 을 빈 문자열로 넣어 `os.getenv(key, 기본값)` 이 `""` 를 돌려주므로 ③ 이 필요. 가이드라인은 같은 주소에서 받은 파일이 sha256 까지 같음을 확인. 커밋 기록의 옛 PDF 는 그대로 둠(기록을 다시 쓰지 않음 · 사용자 결정). 검색 · 답 로직은 0줄 변경 |
+| t | 13-1 s «저장소에 PDF 없음» 검사 | `tests/offline_check.py` 의 «올리지 말 것» 검사에서 `report/`(최종 보고서 PDF · Word)는 PDF 검사에서 뺌 (2026-12-04 · 사용자 결정: 보고서를 저장소에도 둠) | 보고서는 RAG 자료가 아니라 우리가 쓴 문서 — `report/` 밖의 PDF · `.hwp` 는 그대로 걸림 |
 
 **검증한 것 / 못 한 것**
 

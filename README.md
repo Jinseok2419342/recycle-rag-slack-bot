@@ -217,8 +217,8 @@ ollama pull hf.co/mykor/KURE-v1-gguf:Q8_0    # 임베딩 0.6 GB
   | `contextualize` · `FOLLOW_UP` · 체크포인터 `thread_id = 채널-스레드ts` | `rag_backend.contextualize_run` · `FOLLOW_UP` · `slack_rag_bot` 의 스레드 기억(키 = 채널-스레드ts) | ③ |
   | `mcp_server.py` — `@mcp.tool` 메모 도구 3개 (FastMCP · stdio) | `mcp_server.py` — `@mcp.tool` **우리 동네 분리배출 메모** 3개(`show_memos` · `add_memo` · `delete_memo`) | ② |
   | `tool_agent`(llama3.2:3b · `bind_tools`) → `tools`(ToolNode) → `tool_answer` · `MAX_TOOL_ROUNDS` | `memo_agent.py` — `pick-tool`(**gemma4:e4b** · `bind_tools`) → MCP 도구 → `tool-answer` · 왕복 1번 | ② |
-  | `DANGEROUS` + `interrupt`(승인) | 승인 대신 «지워 · 삭제» 말 검사 — 말이 없으면 `delete_memo` 를 실행하지 않음 (승인은 14주차 5절 «추가 점수 · 선택» — 넣지 않음) | |
-  | classify(학칙 / 도구 / 도움말 / 일반) | LLM 분류 대신 **앞말**로 가름 — `메모 …` 만 도구 갈래, 나머지는 RAG (지금의 `검색` · `비교` 와 같은 방식 · «검색할지 스스로 판단» 은 14주차 5절 선택 — 넣지 않음) | |
+  | `DANGEROUS` + `interrupt`(승인) | 승인 대신 «지워 · 삭제» 말 검사 — 말이 없으면 `delete_memo` 를 실행하지 않음 (기준 코드에서 시키지 않은 삭제가 실제로 나온 것을 보고 넣음 · CONTEXT «위험») | |
+  | classify(학칙 / 도구 / 도움말 / 일반) | LLM 분류 대신 **앞말**로 가름 — `메모 …` 만 도구 갈래, 나머지는 RAG (지금의 `검색` · `비교` 와 같은 방식 — 분리배출 질문이 도구 쪽으로 잘못 가지 않게, RAG 경로(30문항 29 / 30)는 한 줄도 바꾸지 않음) | |
   | search → grade → rewrite (Agentic RAG) | 쓰지 않음 — 검색 1번 + «찾지 못했습니다» 처리 (선택 기능 · 점수 없음) | |
 - **처리 방식: RAG** ★ 필수 → 고른 이유:
   - 답이 **고정된 공식 문서**에 있고, 분리배출은 틀리면 재활용이 안 되므로 **출처가 핵심**입니다(1교시 «출처 추적이 결정적인 이유»).
@@ -562,8 +562,8 @@ Bolt app is running!
 | 문서: README 7번 테스트표 (5문항 · 자료에 없는 것 1개) | 5문항 · 3/5 · 자료에 없는 것 «찾지 못했습니다» ○ | 7번 |
 | 문서: README 6번 한계 (틀린 답 1개 이상 + 원인) | 틀린 답 4개 · 검색 문제 3 · 생성 문제 1 | 6번 |
 | LangSmith 추적 · 캡처 | 요건에서 빠짐 — 코드는 그대로 추적을 남김(선택 · 추가 자료) | 4번 |
-| **올리지 말 것** (12-01 · 12-02 감점): `.env` · 키 · 값이 남은 `.env.example` · 학교 문서 원본 · **내 RAG 자료 원본** · 인덱스 | `.env` · RAG 자료 PDF 2건(`/data/*.pdf`) · 인덱스(`/index*/`) · `venv/` · `memo.json` · 수업 자료 사본(`old_codes/` · 안내 문서)은 `.gitignore` — 자료는 출처만([data/README.md](data/README.md)) · `.env.example` 은 키 이름만(값 모두 비움) · 커밋 기록 전체에 실제 토큰 없음(2026-12-04 검사) · `tests/offline_check.py` 가 «`.env.example` 값 없음 · 저장소에 PDF · `.env` · 인덱스 없음» 을 자동 확인 | 5-2 ③ ④ |
-| 5절 기능 확인 (기억 · 검색 판단 · 승인 — 선택 · 추가 점수) | 스레드별 기억은 있음(같은 스레드 이어 묻기 = 캡처 ③ · 다른 스레드는 이어받지 않음 = `offline_check`). 검색 판단 · 승인은 넣지 않음(앞말 갈래 · «지워» 말 검사로 대신 · 4번 표) | 2번 · 4번 |
+| **올리지 말 것** (12-01 · 12-02 감점): `.env` · 키 · 값이 남은 `.env.example` · 학교 문서 원본 · **내 RAG 자료 원본** · 인덱스 | `.env` · RAG 자료 PDF 2건(`/data/*.pdf`) · 인덱스(`/index*/`) · `venv/` · `memo.json` · 수업 자료 사본(`old_codes/` · 안내 문서)은 `.gitignore` — 자료는 출처만([data/README.md](data/README.md)) · `.env.example` 은 키 이름만(값 모두 비움) · 커밋 기록 전체에 실제 토큰 없음(2026-12-04 검사) · `tests/offline_check.py` 가 «`.env.example` 값 없음 · 저장소에 RAG 자료 PDF · `.env` · 인덱스 없음» 을 자동 확인 | 5-2 ③ ④ |
+| 5절 기능 (선택) | **스레드별 기억** — 같은 스레드에서 «그럼 …» 을 이어받음(캡처 ③ · 7번 3번 · 이어 묻기 5 / 5 풀어 씀) · 다른 스레드는 이어받지 않음(`offline_check`). 갈래는 앞말로 · 메모 지우기는 «지워 · 삭제» 말이 있을 때만(4번 표) | 2번 · 4번 · 7번 |
 | 코드를 GitHub 에 올리고 링크를 **최종 보고서**(README 와 별개 · 이클래스 15주차 과제 · 12/10)에 | https://github.com/Jinseok2419342/recycle-rag-slack-bot | — |
 
 ## 필수 요건 대조 (2교시 §4-2 · §4-3 — 처음 기준 · 11-25 에 LangSmith 는 요건에서 빠짐)
