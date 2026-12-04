@@ -29,7 +29,7 @@ GitHub 에서 빈 폴더로 새로 clone 해서 README 5번대로 설치하고 �
 1. `git status -sb` · `git log --oneline -3` — 브랜치 · `[ahead N]` 확인. **CLI `git push` 가 됨**(2026-11-27 사용자 GitHub 로그인 · 함정 28). 막히면 GitHub Desktop 의 Push origin 을 부탁
 2. 환경 확인 (함정 30 — 이 PC 는 초기화될 수 있음): `ollama list`(`gemma4:e4b` · `qwen3.5:4b` · `hf.co/mykor/KURE-v1-gguf:Q8_0`) · `Test-Path venv` ·
    `data\분리배출_QA사례100_2026.pdf` · `index_recycle\` · `.env` 가 **있는지만**(내용 출력 금지). 빠진 게 있으면 README 5번 순서(모델 pull 은 사용자 확인 뒤)
-3. 모델 없이 검사: `.\venv\Scripts\python.exe build_index.py --check`(15항목 ✅) · `.\venv\Scripts\python.exe tests\offline_check.py`(**96항목** ALL OK — MCP 서버를 실제로 띄움) ·
+3. 모델 없이 검사: `.\venv\Scripts\python.exe build_index.py --check`(15항목 ✅) · `.\venv\Scripts\python.exe tests\offline_check.py`(**101항목** ALL OK — MCP 서버를 실제로 띄움 · 12-04 에 +5) ·
    PowerShell 은 먼저 `$env:PYTHONUTF8=1; [Console]::OutputEncoding=[Text.Encoding]::UTF8`
 4. 봇이 필요할 때만 — `ollama ps` 로 GPU 비우고(함정 25) 백그라운드(PowerShell · `run_in_background`)로:
    `$env:PYTHONUTF8=1; [Console]::OutputEncoding=[Text.Encoding]::UTF8; $env:Path += ";$env:LOCALAPPDATA\Programs\OllamaAIClass"; .\venv\Scripts\python.exe -u slack_rag_bot.py 2>&1`
@@ -57,7 +57,7 @@ GitHub 에서 빈 폴더로 새로 clone 해서 README 5번대로 설치하고 �
 - 제출물: 코드는 **GitHub 링크를 최종 보고서에** / README(10주차 6항목 + **7번 테스트표** 5문항 — 표준 · 구어체 · 이어 묻기 · 표준 · 자료에 없는 것) / CONTEXT(대상 문서 — 출처 · 형식 · 분량) /
   **캡처 3종 `captures/`**: ① `--show`(청크 수 · 출처) ② 터미널(내 자료 질문 · 📚 · 경로 · 권장: MCP 도구 호출 1개) ③ 슬랙(질문 3개 이상 · 📚 · 같은 스레드 «그럼 · 그거» 이어 묻기 1개)
 - 채점은 «돌아가는가 · 스스로 확인했는가» — **틀린 답을 찾아 적으면 점수** (README 6번: 틀린 답 + 검색 문제인지 생성 문제인지)
-- 안내 4절: 새 폴더에 clone 해서 README 5번대로 처음부터 실행 · `.env` · 키 · 학교 문서 원본을 올리지 않음 (가이드라인 PDF 4.8MB 는 환경부 공개 문서라 커밋된 채로 둠 — 사용자에게 알림)
+- 안내 4절: 새 폴더에 clone 해서 README 5번대로 처음부터 실행 · `.env` · 키 · 학교 문서 원본을 올리지 않음 (가이드라인 PDF 4.8MB 는 처음엔 공개 문서라 커밋해 뒀으나, 14주차 안내(12-01 · 12-02 «내 RAG 자료 원본을 올리면 감점»)로 2026-12-04 에 저장소에서 뺌 — 기록은 다시 쓰지 않음 · 사용자 결정)
 - «기준 코드 `13week_new/code/slack_bot/`» → 사용자 결정(11-27): **우리 코드 유지 + 기준 코드의 ① 스레드 기억(`contextualize`) 방식 이식**. 둘 다 10주차 `slack_bot_mode` 에서 나온 형제라 README 4번에 파일 대응표
 - 수업 코드 사본은 `old_codes/<날짜>/` (사용자가 넣음 · `.gitignore` 의 `/old_codes`) — 기준 코드 = `old_codes/11-27/slack_bot/`
 - 안내가 말하는 «13주차 중간점검 체크리스트.md» 는 저장소 · `old_codes/` 어디에도 없음 — 제출물 목록에 없어 저장소 쪽 할 일은 없다고 사용자에게 알림
@@ -278,7 +278,7 @@ GitHub 에서 빈 폴더로 새로 clone 해서 README 5번대로 설치하고 �
 recycle-rag-slack-bot/             ← git 저장소 맨 위 (github.com/Jinseok2419342/recycle-rag-slack-bot) · ★ 모든 명령은 여기서
 ├── .env                           ← 토큰 · 설정. 절대 커밋 금지 (.gitignore 됨 · 수업 저장소의 루트 .env 를 복사해 써도 됨)
 ├── venv/                          ← 파이썬 가상환경 (.gitignore 됨)
-├── .gitignore                     ← .env · venv · /index*/ · 사례집 PDF · /photos_raw/ · /captures_raw/
+├── .gitignore                     ← .env · venv · /index*/ · /data/*.pdf (RAG 자료 2건) · /photos_raw/ · /captures_raw/ · 안내 문서 사본
 ├── README.md · CONTEXT.md         ← 명세 (채점 대상)
 ├── SPEC.md                        ← 상세 구현 명세서
 ├── CLAUDE.md                      ← 이 파일
@@ -292,7 +292,7 @@ recycle-rag-slack-bot/             ← git 저장소 맨 위 (github.com/Jinseok
 ├── questions.py                   ← 평가 문항 30개 (+ 자기 검사)
 ├── evaluate.py                    ← retrieval | answer | photo | prep-photos → eval_results/
 ├── requirements.txt · .env.example
-├── tests/offline_check.py         ← 모델 없이 코드 경로 확인 (96항목 · 2026-11-27 — 이어 묻기 · MCP 메모 포함)
+├── tests/offline_check.py         ← 모델 없이 코드 경로 확인 (101항목 · 2026-12-04 — 이어 묻기 · MCP 메모 · .env.example 값 없음 · 저장소에 PDF 없음 포함)
 ├── docs/architecture.md           ← 구성도 · 프로세스 · 흐름도 (사진 흐름 포함)
 ├── docs/scenarios.md              ← 가상 시나리오 10개 (9 · 10 = 사진)
 ├── docs/photo-feature-plan.md     ← 사진으로 묻기 — 맨 위 «결과»(2026-11-24) + 아래는 2026-11-20 계획 그대로
@@ -305,7 +305,8 @@ recycle-rag-slack-bot/             ← git 저장소 맨 위 (github.com/Jinseok
 ├── index_recycle/                 ← build_index.py 가 만듦 (gitignore · PC 마다 다시 만듦)
 ├── eval_results/                  ← evaluate.py 가 만듦 (커밋함 · 2026-11-17 7회 + 2026-11-24 기준선 · 후보 · 사진 · scratch_eval 기록)
 └── data/
-    ├── 분리배출_가이드라인.pdf            ← 커밋됨 (4.8MB · 36쪽)
+    ├── README.md                         ← 두 PDF 의 출처 · 받는 명령 · 크기 · sha256 (커밋함 · 2026-12-04)
+    ├── 분리배출_가이드라인.pdf            ← ⚠️ 4.8MB · 36쪽 · 2026-12-04 부터 gitignore (/data/*.pdf) → 없으면 아래 명령으로 받기
     └── 분리배출_QA사례100_2026.pdf       ← ⚠️ 68MB · gitignore → 없으면 아래 명령으로 받기
 ```
 
@@ -315,7 +316,8 @@ recycle-rag-slack-bot/             ← git 저장소 맨 위 (github.com/Jinseok
 Invoke-WebRequest "https://sustainability.korea.ac.kr/files/Separation%20and%20discharge%20guide%20for%20recycling%20items%20(Ministry%20of%20Environment).pdf" -OutFile "data\분리배출_가이드라인.pdf"
 Invoke-WebRequest "https://www.kwaste.or.kr/lib/fileDownload.php?save_file=attachment_202605081124500.29008db5d7c61e61718f7a154de14539.pdf&file_name=QA100.pdf" -OutFile "data\분리배출_QA사례100_2026.pdf"
 ```
-(사례집 원 게시글: 한국폐기물협회 공지 `https://www.kwaste.or.kr/community/01.php?admin_mode=read&no=6128` · 2026-11-13 에 위 링크로 68,862,868바이트 내려받기 확인)
+(사례집 원 게시글: 한국폐기물협회 공지 `https://www.kwaste.or.kr/community/01.php?admin_mode=read&no=6128` · 2026-11-13 에 위 링크로 68,862,868바이트 내려받기 확인 ·
+2026-12-04 에는 서버가 끝에 `<script>window.close();</script>` 32바이트를 붙여 68,862,900바이트 — 그대로 `--check` 15항목 통과 · 함정 33)
 
 ## 처음부터 다시 돌릴 때 — 실행 순서 (참고용 · 0~8번 모두 완료: 0~7번 2026-11-17 보조 PC · 8번 캡처 2026-11-19)
 
@@ -332,7 +334,7 @@ $env:PYTHONUTF8=1
 |---|---|---|---|
 | 0 | `ollama pull gemma4:e4b` · `ollama pull qwen3.5:4b` · `ollama pull hf.co/mykor/KURE-v1-gguf:Q8_0`(멈추면 함정 24) · 루트 `.env` 의 `LANGSMITH_TRACING=true` · `ollama ps` 로 GPU 비우기 · 10주차 봇 · 다른 PC 의 같은 봇 끄기 | `ollama list` 에 세 줄 | SPEC 2-2절 · README 5-2 |
 | 1 | `python build_index.py --check` | 15항목 ✅ (임베딩 없음) | 사례집 PDF 가 없으면 위 «문서 받기» |
-| 2 | `python tests/offline_check.py` | `ALL OK` (지금 96항목 · 처음엔 40 · 모델 없음) | 패키지 버전 차이 — 메인 PC 는 Python 3.13 · 이 검사는 3.11 에서 돌렸음 |
+| 2 | `python tests/offline_check.py` | `ALL OK` (지금 101항목 · 처음엔 40 · 모델 없음) | 패키지 버전 차이 — 메인 PC 는 Python 3.13 · 이 검사는 3.11 에서 돌렸음 |
 | 3 | `python build_index.py` | `✅ 저장` + 되읽기 확인 줄에 «안경·선글라스 p.31» · `index_recycle/manifest.json` 생김 | 한글 경로면 `index.bytes` 로 저장되는 것이 정상 |
 | 4 | `python rag_backend.py "뽁뽁이는 어떻게 버려요?"` · `검색 "선글라스"` · `비교 "마트 영수증은 종이로 버려도 돼?"` | 검색 1~3위에 정답 품목 · 답 · 근거 줄 | 검색이 엉뚱하면 임베딩 모델 · manifest 부터 |
 | 5 | `python evaluate.py answer --ids scratch` | 10주차와 같은 6문항 — **6/6 이 나오는지** (CONTEXT 부록 C 와 비교) | 6/6 이 아니면 분할이 바뀐 영향 — 어느 문항인지 `eval_results/` 에서 확인 |
@@ -473,7 +475,10 @@ $env:PYTHONUTF8=1
     `get_llm()`(lru_cache)의 비동기 연결이 첫 루프에 묶임 → `memo_agent.make_llm()` 이 질문마다 `rag_backend.new_llm()`. 가짜 모델엔 연결이 없어 offline_check 로는 안 잡힘 (2026-11-27)
 32. **MCP 서버의 «INFO Starting MCP server» 는 stderr** — PowerShell 백그라운드 실행에서 `NativeCommandError` 로 감싸져 보이지만 정상
 30. **이 PC 는 초기화될 수 있음** — 2026-11-27 에 열어 보니 폴더가 새로 클론돼 있고 `venv` · 사례집 · `.env` · `captures_raw/` · 11-24 에 받은 모델 3개가 모두 없었음
-    (Ollama 에는 `gemma3:4b` · `exaone3.5:2.4b` 만). 세션 시작 때 `ollama list` · `Test-Path venv` 부터 보고, 없으면 README 5번 순서로 다시 준비
+    (Ollama 에는 `gemma3:4b` · `exaone3.5:2.4b` 만). 세션 시작 때 `ollama list` · `Test-Path venv` 부터 보고, 없으면 README 5번 순서로 다시 준비.
+    2026-12-04 에도 초기화돼 있었음 — `venv` · 사례집 · `.env` · `index_recycle/` · 우리 모델 3개 없음(사용자가 기준 코드용 `llama3.2:3b` · `qwen3-embedding:0.6b` 만 받아 둠)
+33. **사례집 서버가 PDF 끝에 32바이트를 붙여 보냄** (2026-12-04 · 68,862,900바이트) — `%%EOF` 뒤의 `<script>window.close();</script>` 라 PDF 본문은 그대로 →
+    `--check` 15항목 · 456청크 통과. README 5-2 ③ · `data/README.md` 의 크기 안내를 «68862868 또는 68862900» 으로 바꿈. 앞 68,862,868바이트 sha256 `E4A1E56A…`
 
 ## 사용자 확인이 필요한 미결 사항 (SPEC 13장)
 

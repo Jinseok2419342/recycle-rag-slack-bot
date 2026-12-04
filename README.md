@@ -6,7 +6,8 @@
 >
 > 숫자는 모두 **실제로 돌려서 잰 값**입니다(RTX 3070 8GB · 마지막 측정 2026-11-27).
 > 요구사항 명세 · 실측 기록 → [CONTEXT.md](CONTEXT.md) · 평가 원본 → [eval_results/](eval_results/) ·
-> **최종 제출 기준(11-25) 대조 → 7번 테스트표 · 맨 아래 «최종 제출 기준 대조»**
+> **14주차 «최종 제출 안내»(11-25 · 12-01 · 12-02 변경) 대조 → 7번 테스트표 · 맨 아래 «최종 제출 기준 대조»** ·
+> RAG 자료 원본(PDF 2건)은 저장소에 없습니다 — 받는 법은 [data/README.md](data/README.md)
 >
 > «최신인공지능»(2026) 수업의 미니 프로젝트입니다. 본문의 «N주차 · N교시» 는 그 수업의 차시이고,
 > 수업 실습 코드 · 강의 자료는 수업 저장소 [langchain-2026-20241499](https://github.com/Jinseok2419342/langchain-2026-20241499) 에 있습니다.
@@ -192,6 +193,9 @@ ollama pull hf.co/mykor/KURE-v1-gguf:Q8_0    # 임베딩 0.6 GB
 > ✅ **계산만 하지 않고 실제로 올려 봤습니다** — 파일 크기를 더하면 8GB 를 넘지만, 실제로 세 모델을 함께 올리면 7.6 ~ 7.7GB 이고 `ollama ps` 는 셋 다 100% GPU 입니다.
 > gemma4:e4b 는 «실효 4.5B» 모델이라 파일의 상당 부분(층별 임베딩)을 GPU 밖에 두는 것으로 보입니다 — `ollama ps` 의 크기 표시도 257 ~ 342MB 로 실제와 맞지 않아 **추정**입니다. 그래서 **판정은 실측으로** 합니다.
 > ⚠️ 여유가 0.3GB 남짓뿐입니다 — 다른 모델(`gemma3:4b` · `qwen3-embedding` 등)이 GPU 에 남아 있으면 넘칩니다 → 봇 실행 전 `ollama ps` 확인. 한 모델만 쓰려면 `RECYCLE_VISION_MODEL=gemma4:e4b`(6.1 ~ 6.5GB · 대신 사진 적중 6 ~ 8/20).
+>
+> 🔧 **도구(MCP) 모델은 따로 올리지 않습니다** — 기준 코드는 도구를 고르는 모델로 `llama3.2:3b`(2.0GB)를 더 올리지만, 이 봇은 생성 모델 **gemma4:e4b 가 도구도 고릅니다**(4번 «📝 MCP 도구»).
+> 같은 모델 이름 · 같은 설정(`num_ctx 4096`)으로 부르므로 Ollama 에 새 모델이 올라가지 않아, 위 세 모델이 «생성 + 도구 + 사진 + 임베딩» 의 전부입니다.
 
 ## 4. 사용 스택
 
@@ -213,14 +217,14 @@ ollama pull hf.co/mykor/KURE-v1-gguf:Q8_0    # 임베딩 0.6 GB
   | `contextualize` · `FOLLOW_UP` · 체크포인터 `thread_id = 채널-스레드ts` | `rag_backend.contextualize_run` · `FOLLOW_UP` · `slack_rag_bot` 의 스레드 기억(키 = 채널-스레드ts) | ③ |
   | `mcp_server.py` — `@mcp.tool` 메모 도구 3개 (FastMCP · stdio) | `mcp_server.py` — `@mcp.tool` **우리 동네 분리배출 메모** 3개(`show_memos` · `add_memo` · `delete_memo`) | ② |
   | `tool_agent`(llama3.2:3b · `bind_tools`) → `tools`(ToolNode) → `tool_answer` · `MAX_TOOL_ROUNDS` | `memo_agent.py` — `pick-tool`(**gemma4:e4b** · `bind_tools`) → MCP 도구 → `tool-answer` · 왕복 1번 | ② |
-  | `DANGEROUS` + `interrupt`(승인) | 승인 대신 «지워 · 삭제» 말 검사 — 말이 없으면 `delete_memo` 를 실행하지 않음 (승인은 선택 기능) | |
-  | classify(학칙 / 도구 / 도움말 / 일반) | LLM 분류 대신 **앞말**로 가름 — `메모 …` 만 도구 갈래, 나머지는 RAG (지금의 `검색` · `비교` 와 같은 방식) | |
+  | `DANGEROUS` + `interrupt`(승인) | 승인 대신 «지워 · 삭제» 말 검사 — 말이 없으면 `delete_memo` 를 실행하지 않음 (승인은 14주차 5절 «추가 점수 · 선택» — 넣지 않음) | |
+  | classify(학칙 / 도구 / 도움말 / 일반) | LLM 분류 대신 **앞말**로 가름 — `메모 …` 만 도구 갈래, 나머지는 RAG (지금의 `검색` · `비교` 와 같은 방식 · «검색할지 스스로 판단» 은 14주차 5절 선택 — 넣지 않음) | |
   | search → grade → rewrite (Agentic RAG) | 쓰지 않음 — 검색 1번 + «찾지 못했습니다» 처리 (선택 기능 · 점수 없음) | |
 - **처리 방식: RAG** ★ 필수 → 고른 이유:
   - 답이 **고정된 공식 문서**에 있고, 분리배출은 틀리면 재활용이 안 되므로 **출처가 핵심**입니다(1교시 «출처 추적이 결정적인 이유»).
   - 기준이 **바뀝니다**(2018 가이드라인에는 «무색페트병» 이 한 번도 안 나옴 → 2026 사례집에 있음). 파인튜닝이 아니라 **문서 교체**로 따라갑니다.
   - 사진도 같은 RAG 앞에 «이름 붙이기» 한 단계를 더할 뿐입니다 — 사진만 보고 배출 방법을 말하게 하면 출처 없는 답이 됩니다.
-- **📝 MCP 도구 (11-25 기준 «MCP 도구 1개 이상» · 권장)** — `@버릴지도 메모 …` 로 시작하는 질문만 이 갈래로 갑니다.
+- **📝 MCP 도구 («MCP 도구 1개 이상» — 11-25 권장 → 12-01 필수)** — `@버릴지도 메모 …` 로 시작하는 질문만 이 갈래로 갑니다. 다루는 데이터(`memo.json`)는 CONTEXT «📝 MCP 도구가 다루는 데이터».
   - **왜 이 도구인가**: 분리배출 문서에는 «우리 동네 배출 요일 · 시간 · 장소 · 수수료» 가 없어(지자체마다 다름) 봇은 «찾지 못했습니다 — 구청에 확인하세요» 라고 답합니다.
     사용자가 확인한 내용을 **MCP 도구로 남겨 두고 다시 보게** 합니다 — 문서에 있는 것은 RAG, 문서 밖의 «우리 동네» 것은 도구. «찾지 못했습니다» 답 아래에 메모 남기는 법을 안내합니다.
   - **구조** (13주차 기준 코드와 같은 모양): `mcp_server.py`(FastMCP · `@mcp.tool` 3개 · `memo.json`) ⇄ stdio ⇄ `memo_agent.py`(`langchain.mcp.MCPAdapter` → `bind_tools` → 도구 실행 → 결과 알리기)
@@ -307,12 +311,17 @@ ollama pull qwen3.5:4b                                 # 사진 3.1 GB
 ollama pull hf.co/mykor/KURE-v1-gguf:Q8_0              # 임베딩 0.6 GB (Hugging Face — 느리면 5-6)
 ollama list                                            # 위 세 줄이 보이면 OK
 
-# ③ 문서 — 가이드라인은 저장소에 있음. 사례집(68MB)은 용량 때문에 커밋하지 않아 따로 받음 (받아 둔 파일이 있으면 data\ 에 복사)
+# ③ 문서 2건 — RAG 자료 원본은 저장소에 올리지 않으므로 따로 받음 (출처 · 크기 · sha256: data\README.md · 받아 둔 파일이 있으면 data\ 에 복사)
+$ProgressPreference = 'SilentlyContinue'              # 진행 막대를 끄면 훨씬 빨리 받음 (Windows PowerShell 5.1)
+Invoke-WebRequest "https://sustainability.korea.ac.kr/files/Separation%20and%20discharge%20guide%20for%20recycling%20items%20(Ministry%20of%20Environment).pdf" -OutFile "data\분리배출_가이드라인.pdf"
 Invoke-WebRequest "https://www.kwaste.or.kr/lib/fileDownload.php?save_file=attachment_202605081124500.29008db5d7c61e61718f7a154de14539.pdf&file_name=QA100.pdf" -OutFile "data\분리배출_QA사례100_2026.pdf"
-(Get-Item "data\분리배출_QA사례100_2026.pdf").Length   # 68862868 이어야 함 — 작으면 중간에 끊긴 것이니 다시
+Get-ChildItem data\*.pdf | Select-Object Name, Length # 4802345 · 68862868(또는 68862900) — 훨씬 작으면 중간에 끊긴 것이니 다시
 ```
 
+사례집 서버는 2026-12-04 부터 PDF 끝에 `<script>…</script>` 32바이트를 덧붙여 보냅니다(68,862,900바이트). PDF 본문은 그 앞에서 끝나 **그대로 써도 됩니다** — `--check` 15항목 통과를 확인했습니다(data/README.md).
+
 ④ **루트 `.env`** (저장소 맨 위 · 커밋 안 됨) — [`.env.example`](.env.example) 을 `.env` 로 복사해 값을 채웁니다.
+`.env.example` 에는 **키 이름만 있고 값은 모두 비어 있습니다**(14주차 안내 4절). 값을 비워 둔 `RECYCLE_*` 키는 코드 기본값을 씁니다(`config.env` — 빈 값도 «없음» 으로 봄 · `tests/offline_check.py` 가 확인).
 수업 저장소에서 쓰던 루트 `.env` 를 그대로 복사해 와도 됩니다(이 프로젝트가 읽지 않는 키는 무시됨).
 
 | 키 | 값 |
@@ -342,18 +351,25 @@ LangSmith 프로젝트 이름(`recycle-bot-20241499`)은 `config.py` 가 정하�
 $env:PYTHONUTF8=1
 [Console]::OutputEncoding=[Text.Encoding]::UTF8        # 한글 출력이 깨지면
 
-.\venv\Scripts\python.exe build_index.py --show        # ★ 먼저 — 임베딩 없이 구역별 청크 수 · 출처 metadata 를 본다 (제출 캡처 ①)
+.\venv\Scripts\python.exe build_index.py --show        # ★ 먼저 — 임베딩 없이 파일별 Document 수 · 청크 수 · 출처 metadata 를 본다 (제출 캡처 ①)
 .\venv\Scripts\python.exe build_index.py --check       # 임베딩 없이 분할 검사 → «✅ 모두 통과» (15항목 · 456청크)
 .\venv\Scripts\python.exe build_index.py               # 임베딩 + 저장 → index_recycle/  (약 30초)
 ```
 
 ```
-구역            청크     평균     최대                    ← --show 의 첫 표 (2026-11-27 실행)
+입력 : data/   → 출력 : index_recycle/  (--show · --check 는 저장 안 함)   (임베딩 hf.co/mykor/KURE-v1-gguf:Q8_0)   ← --show 맨 위 (2026-12-04 실행)
+  ① 분리배출_가이드라인.pdf (2018)  → Document 36개 (1쪽 = 1개)  → 청크 356개
+  ① 분리배출_QA사례100_2026.pdf (2026)  → Document 52개 (1쪽 = 1개)  → 청크 100개
+  ② 분할 → 청크 456개 · 평균 78자 · 가장 긴 것 423자   (구역별은 아래 표 · metadata 의 source · page · year · item 이 슬랙 답의 «📚 근거» 가 됨)
+
+분할 방식 : structure
+구역            청크     평균     최대
 qa_case      100   151자   423자
 faq           36   106자   218자
 item_dict    282    20자    65자
 guideline     38   295자   399자
 합계           456    78자   423자
+
 
 ✅ 저장 : …\index_recycle  (방식: save_local · 30.6초)    ← build_index.py (2026-11-27)
    되읽기 확인: 안경·선글라스 p.31 | 품목: 안경·선글라스 Q. 사용하지 않는 안경이나 선글라스는 어떻게 버려야 하나요? A. …
@@ -513,13 +529,15 @@ Bolt app is running!
 **3 / 5 맞음.** 틀린 2개는 모두 검색 문제이고, 둘 다 지어내지 않고 «찾지 못했습니다» 라고 했습니다. 생성 문제 예는 6번 표의 3번(이어 묻기 · 우유팩)입니다.
 더 큰 평가(30문항 · 사진 24장)는 3번 · CONTEXT 부록 E · G — 이 표는 그것과 별개로 **평가 세트에 없는 말투**로 새로 물은 것입니다.
 
-## 제출 캡처 (11-25 최종 제출 기준 · `captures/`)
+## 제출 캡처 (14주차 «최종 제출 안내» 0절 · `captures/`)
 
-| # | 무엇 | 파일 |
-|---|---|---|
-| ① | `python build_index.py --show` — 구역별 청크 수(456) · 출처 metadata(`source` · `page` · `year` · `item` …) | [`captures/1-index-show.png`](captures/1-index-show.png) |
-| ② | `python rag_backend.py 대화 "형광등은 어떻게 버려요?" "그럼 깨진 건 어떻게 해?" "메모 재활용은 목요일 저녁 7시 이후 · 1층 분리수거장"` — 내 자료 질문 · 📚 근거 · 경로 · 🔗 이어 묻기 · 📝 MCP 도구 호출 | [`captures/2-terminal.png`](captures/2-terminal.png) |
-| ③ | 슬랙 — 내 자료 질문 4개(📚 근거 붙은 답 3개) · 같은 스레드에서 «그럼 깨진 건 어떻게 해?» 이어 묻기 · 자료에 없는 질문 | [`captures/3-slack.png`](captures/3-slack.png) — 2번 «실제 슬랙 화면» |
+이 봇은 기준 코드(`slack_bot/`)를 쓰지 않고 직접 개발했으므로, 안내 0절(12-02 추가)대로 **각 항목에 해당하는 내용을 내 코드의 출력으로** 보입니다(파일 대응은 4번 표).
+
+| # | 안내가 요구하는 것 | 이 저장소에서 | 파일 |
+|---|---|---|---|
+| ① | `build_my_index.py --show` — 파일별 Document 수 · 청크 수 · 청크마다 metadata(출처 등) | `python build_index.py --show` — **파일별 Document 수(가이드라인 36 · 사례집 52) → 청크 수(356 · 100)** · 구역별 청크 수(합계 456) · 출처 metadata(`source` · `page` · `year` · `item` …) | [`captures/1-index-show.png`](captures/1-index-show.png) |
+| ② | `bot_graph.py` — 내 자료 질문 · 📚 근거 · 경로 · **내 MCP 도구가 호출되는 질문 1개** (`--no-mcp` 없이) | `python rag_backend.py 대화 "형광등은 어떻게 버려요?" "그럼 깨진 건 어떻게 해?" "메모 재활용은 목요일 저녁 7시 이후 · 1층 분리수거장"` — 📚 근거 · 경로 · 🔗 이어 묻기 · 📝 MCP `add_memo` 호출 | [`captures/2-terminal.png`](captures/2-terminal.png) |
+| ③ | 슬랙 — 내 자료 질문 3개 이상 · 📚 근거 · 같은 스레드 «그럼 · 그거» 이어 묻기 1개 | 내 자료 질문 4개(📚 근거 붙은 답 3개) · 같은 스레드에서 «그럼 깨진 건 어떻게 해?» · 자료에 없는 질문 | [`captures/3-slack.png`](captures/3-slack.png) — 2번 «실제 슬랙 화면» |
 
 ![① build_index.py --show](captures/1-index-show.png)
 
@@ -527,22 +545,24 @@ Bolt app is running!
 
 ---
 
-## 최종 제출 기준 대조 (13주차 «최종 제출 안내» 0절 · 2026-11-25 변경)
+## 최종 제출 기준 대조 (14주차 «최종 제출 안내» 0절 · 11-25 · 12-01 · 12-02 변경)
 
 | 기준 | 이 프로젝트 | 어디에 |
 |---|---|---|
 | «내 자료로 RAG 가 동작하는 슬랙 봇» | 분리배출 PDF 2건(88쪽 · 456청크) → RAG → 슬랙 멘션 · DM · 같은 스레드 답 + 📚 근거 | 2번 · 4번 |
-| 기준 코드 `slack_bot/` | 같은 10주차 `slack_bot_mode` 에서 출발한 자체 구현 · 기준 코드의 ① 스레드 기억(`contextualize`) 방식을 옮겨 옴 · 파일 대응표 | 4번 «13주차 기준 코드와의 관계» |
-| MCP 도구 1개 이상 (권장) | ✅ **3개** — `mcp_server.py` 의 «우리 동네 분리배출 메모» `show_memos` · `add_memo` · `delete_memo` · 도구 고르기 gemma4:e4b(모델 추가 없음) · `--no-mcp` 없이 실행 | 4번 «📝 MCP 도구» · «제출 캡처» ② |
-| 구현 ① `--show` 캡처 (청크 수 · 출처) | `build_index.py --show` | «제출 캡처» ① |
-| 구현 ② 터미널 캡처 (내 자료 질문 · 📚 근거 · 경로) | `rag_backend.py 대화` | «제출 캡처» ② |
-| 구현 ③ 슬랙 캡처 (질문 3개 이상 · 📚 근거 · 이어 묻기 1개) | 한 스레드에서 형광등 → 그럼 깨진 건 → … | 2번 «실제 슬랙 화면» · «제출 캡처» ③ |
-| 문서: README 1번 + CONTEXT 대상 문서(출처 · 형식 · 분량) | 1번 · CONTEXT «대상 문서 / 데이터» | — |
+| 기준 코드 `slack_bot/` — 또는 직접 개발(12-02) | **직접 개발** — 같은 10주차 `slack_bot_mode` 에서 출발한 자체 구현. 기준 코드의 스레드 기억(`contextualize`) 방식을 옮겨 옴 · 각 제출 항목은 내 코드의 출력으로 · 파일 대응표 | 4번 «13주차 기준 코드와의 관계» · «제출 캡처» |
+| **MCP 도구 1개 이상 (12-01 필수)** | ✅ **3개** — `mcp_server.py` 의 «우리 동네 분리배출 메모» `show_memos` · `add_memo` · `delete_memo` · 도구 고르기 gemma4:e4b(모델 추가 없음) · `--no-mcp` 같은 끄는 옵션 없이 늘 켜져 있음 · 봇 시작 때 «MCP 도구 : add_memo · delete_memo · show_memos» | 4번 «📝 MCP 도구» · «제출 캡처» ② |
+| VRAM — 생성 + 임베딩 + **도구 모델** 합계 8GB 이내 (12-01) | 도구 모델 = 생성 모델 gemma4:e4b 그대로(따로 올리지 않음) → 세 모델(생성 · 사진 · 임베딩) **실측 7.6 ~ 7.7GB** | 3번 «VRAM» |
+| 구현 ① `--show` 캡처 (파일별 Document 수 · 청크 수 · metadata · 12-02) | `build_index.py --show` — 파일별 Document 36 · 52 → 청크 356 · 100 → 456 · metadata | «제출 캡처» ① |
+| 구현 ② 터미널 캡처 (내 자료 질문 · 📚 근거 · 경로 · **MCP 도구 호출 1개**) | `rag_backend.py 대화` — `add_memo` 호출 줄(🔧) 포함 | «제출 캡처» ② |
+| 구현 ③ 슬랙 캡처 (질문 3개 이상 · 📚 근거 · 이어 묻기 1개 · MCP 는 없어도 됨) | 한 스레드에서 형광등 → 그럼 깨진 건 → 우유팩 → 강남구 | 2번 «실제 슬랙 화면» · «제출 캡처» ③ |
+| 문서: README 1번 + CONTEXT 대상 문서(출처 · 형식 · 분량) · MCP 도구가 다루는 데이터(12-01) | 1번 · CONTEXT «대상 문서 / 데이터» · «📝 MCP 도구가 다루는 데이터» | — |
 | 문서: README 7번 테스트표 (5문항 · 자료에 없는 것 1개) | 5문항 · 3/5 · 자료에 없는 것 «찾지 못했습니다» ○ | 7번 |
 | 문서: README 6번 한계 (틀린 답 1개 이상 + 원인) | 틀린 답 4개 · 검색 문제 3 · 생성 문제 1 | 6번 |
-| LangSmith 추적 · 캡처 | 요건에서 빠짐 — 코드는 그대로 추적을 남김(선택) | 4번 |
-| `.env` · 키 · 공개하면 안 되는 자료가 저장소에 없다 | `.env` · 68MB 사례집 · `venv/` · 인덱스 · 수업 자료 사본(`old_codes/`)은 `.gitignore` · 문서는 «어디서 받는지» 만 (5-2 ③) | — |
-| 코드를 GitHub 에 올리고 링크를 보고서에 | https://github.com/Jinseok2419342/recycle-rag-slack-bot | — |
+| LangSmith 추적 · 캡처 | 요건에서 빠짐 — 코드는 그대로 추적을 남김(선택 · 추가 자료) | 4번 |
+| **올리지 말 것** (12-01 · 12-02 감점): `.env` · 키 · 값이 남은 `.env.example` · 학교 문서 원본 · **내 RAG 자료 원본** · 인덱스 | `.env` · RAG 자료 PDF 2건(`/data/*.pdf`) · 인덱스(`/index*/`) · `venv/` · `memo.json` · 수업 자료 사본(`old_codes/` · 안내 문서)은 `.gitignore` — 가이드라인 PDF 는 2026-12-04 에 저장소에서 뺌 · 자료는 출처만([data/README.md](data/README.md)) · `.env.example` 은 키 이름만(값 모두 비움) · 커밋 기록 전체에 실제 토큰 없음(2026-12-04 검사) · `tests/offline_check.py` 가 «`.env.example` 값 없음 · 저장소에 PDF · `.env` · 인덱스 없음» 을 자동 확인 | 5-2 ③ ④ |
+| 5절 기능 확인 (기억 · 검색 판단 · 승인 — 선택 · 추가 점수) | 스레드별 기억은 있음(같은 스레드 이어 묻기 = 캡처 ③ · 다른 스레드는 이어받지 않음 = `offline_check`). 검색 판단 · 승인은 넣지 않음(앞말 갈래 · «지워» 말 검사로 대신 · 4번 표) | 2번 · 4번 |
+| 코드를 GitHub 에 올리고 링크를 **최종 보고서**(README 와 별개 · 이클래스 15주차 과제 · 12/10)에 | https://github.com/Jinseok2419342/recycle-rag-slack-bot | — |
 
 ## 필수 요건 대조 (2교시 §4-2 · §4-3 — 처음 기준 · 11-25 에 LangSmith 는 요건에서 빠짐)
 
@@ -561,7 +581,7 @@ Bolt app is running!
 | ✗ 상용 API 상시 호출 | 전부 로컬(Ollama) | 3번 |
 | ✗ 범위 없는 챗봇 | 분리배출 한정 · 문서 2건 · «범위 밖» 10항목 | CONTEXT «범위 밖» |
 | 권장 유형 | **특정 문서 도메인 QA 봇** (RAG · 10~11주차) | — |
-| 토큰은 루트 `.env` 에만 | `SLACK_BOT_TOKEN` · `SLACK_APP_TOKEN` 커밋 안 함(`.gitignore`) | — |
+| 토큰은 루트 `.env` 에만 | `SLACK_BOT_TOKEN` · `SLACK_APP_TOKEN` 커밋 안 함(`.gitignore`) · `.env.example` 은 키 이름만 | — |
 
 ## 제출 체크리스트
 
@@ -583,20 +603,24 @@ Bolt app is running!
 - [x] `README.md` 6항목
 - ~~LangSmith 추적 캡처(필수)~~ → 11-25 에 요건에서 빠짐 — 추가 자료로 4번에 trace 4장(이어 묻기 · 검색 metadata · 사진 2026-11-27 · 전처리 2026-11-17) · 2번에 슬랙 사진 · 비교 화면(2026-11-27)
 
-### 최종 제출 — 제출 전 마지막 확인 (11-25 변경 · 마감 12/4 3교시 전)
+### 최종 제출 — 제출 전 마지막 확인 (14주차 안내 0절 · 마감 12/10(목) 이클래스 15주차 과제)
 
-- [x] `build_index.py --show` 캡처 — 청크 수 · 출처가 보인다 (`captures/1-index-show.png` · 2026-11-27)
-- [x] 터미널 캡처 — 내 자료 질문에 📚 근거가 붙었다 (`captures/2-terminal.png` · 2026-11-27) — 권장 «내 MCP 도구가 호출된 질문 1개» 포함
+- [ ] `build_index.py --show` 캡처 — 청크 수 · 출처가 보인다 + 파일별 Document 수(12-02) (`captures/1-index-show.png` — 2026-12-04 다시 찍는 중)
+- [x] 터미널 캡처 — 내 자료 질문에 📚 근거가 붙었다 · 내 MCP 도구가 호출된 질문 1개(12-01 필수) (`captures/2-terminal.png` · 2026-11-27)
 - [x] 슬랙 캡처 — 내 자료 질문 3개 이상 · 📚 근거 · 같은 스레드 이어 묻기 1개 (`captures/3-slack.png` · 2026-11-27)
 - [x] README 7번 테스트표 5문항 (자료에 없는 질문 1개 포함)
 - [x] README 6번 한계 — 틀린 답 1개 이상과 원인
-- [x] `.env` · 키 · 공개하면 안 되는 자료 원본이 저장소에 없다 (`git status` · `.gitignore`)
+- [x] `.env` · 키 · 공개하면 안 되는 자료 원본이 저장소에 없다 — RAG 자료 PDF 2건 모두 `.gitignore` (가이드라인은 2026-12-04 에 뺌 · `offline_check` 가 확인)
+- [x] `.env.example` 에는 키 이름만 있고 값은 모두 지웠다 (12-01 · `offline_check` 가 확인)
 - [x] 코드를 GitHub 에 올렸다(`main`) · 저장소 링크가 로그인 없이 열린다 (2026-11-27 확인)
-- [ ] 저장소 링크를 최종 보고서에 적었다
+- [ ] 저장소 링크를 **최종 보고서**에 적었다 (링크를 눌러 열리는지 확인)
+- [ ] 최종 보고서에 내가 추가한 것 · 실험한 것을 적었다 (README 와 별개 · 이클래스 15주차 과제 · 12/10)
 
 (안내 4절 «제출 전 마지막 확인» — 0절과 겹치지 않는 것)
 
 - [x] README 5번대로 **새 폴더에서** 설치 → 실행이 된다 — 2026-11-27 GitHub 에서 새로 clone → `venv` → `pip install -r requirements.txt` → `build_index.py --check` · `tests/offline_check.py`(MCP 서버 실제로 띄움) · `questions.py` 통과
 - [x] 슬랙 멘션 → 같은 스레드에 답이 달린다 (`captures/3-slack.png` · `docs/slack-memo.png`)
 - [x] RAG/MCP 가 실제로 쓰였다 — 슬랙 답 아래 📚 근거 · «🔧 MCP 도구 `add_memo(…)`» 줄
+- [x] MCP 도구가 실제로 불렸다 — 터미널 «MCP 도구 : add_memo · delete_memo · show_memos» 줄(봇 시작 · 5-3) · 도구 호출 줄 «🔧 add_memo(text=…)»(캡처 ②)
+- [x] `my_data/` 에 해당하는 `data/*.pdf` · 인덱스가 저장소에 없고, README · CONTEXT 에 자료 출처를 적었다 (CONTEXT «대상 문서» · [data/README.md](data/README.md))
 - [x] README 6번(한계)을 비워 두지 않았다 — 틀린 답 4개 + 한계 표
