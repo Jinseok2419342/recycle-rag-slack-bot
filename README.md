@@ -286,7 +286,7 @@ ollama pull hf.co/mykor/KURE-v1-gguf:Q8_0    # 임베딩 0.6 GB
 
 아래 순서는 모델 · 가상환경 · 인덱스 · `.env` 가 하나도 없던 PC 에서 처음부터 해 본 것입니다(2026-11-17 · 2026-11-24 · 2026-11-27 세 번 · 모두 RTX 3070 8GB).
 2026-11-27 에는 새로 클론한 폴더에서 이 순서대로 다시 설치해 `--check` 15항목 · `tests/offline_check.py` ALL OK · 인덱스 456청크 · 슬랙 봇 실행까지 확인했습니다.
-2026-12-04 에는 가이드라인 PDF 를 저장소에서 뺀 뒤 GitHub 에서 **빈 폴더로 새로 clone** → ① venv · 패키지 → ③ 문서 2건 받기 → ④ `.env.example` 을 그대로 `.env` 로 복사(값이 빈 채)
+2026-12-04 에는 GitHub 에서 **빈 폴더로 새로 clone** → ① venv · 패키지 → ③ 문서 2건 받기 → ④ `.env.example` 을 그대로 `.env` 로 복사(값이 빈 채)
 → `--show` · `--check` 15항목 · `questions.py` · `tests/offline_check.py` 101항목 ALL OK · `git status` 깨끗함까지 다시 확인했습니다(모델이 필요한 ② · 인덱스 만들기 · 봇 실행은 이날 다시 하지 않음).
 
 ### 5-1. 확인된 환경
@@ -562,7 +562,7 @@ Bolt app is running!
 | 문서: README 7번 테스트표 (5문항 · 자료에 없는 것 1개) | 5문항 · 3/5 · 자료에 없는 것 «찾지 못했습니다» ○ | 7번 |
 | 문서: README 6번 한계 (틀린 답 1개 이상 + 원인) | 틀린 답 4개 · 검색 문제 3 · 생성 문제 1 | 6번 |
 | LangSmith 추적 · 캡처 | 요건에서 빠짐 — 코드는 그대로 추적을 남김(선택 · 추가 자료) | 4번 |
-| **올리지 말 것** (12-01 · 12-02 감점): `.env` · 키 · 값이 남은 `.env.example` · 학교 문서 원본 · **내 RAG 자료 원본** · 인덱스 | `.env` · RAG 자료 PDF 2건(`/data/*.pdf`) · 인덱스(`/index*/`) · `venv/` · `memo.json` · 수업 자료 사본(`old_codes/` · 안내 문서)은 `.gitignore` — 가이드라인 PDF 는 2026-12-04 에 저장소에서 뺌 · 자료는 출처만([data/README.md](data/README.md)) · `.env.example` 은 키 이름만(값 모두 비움) · 커밋 기록 전체에 실제 토큰 없음(2026-12-04 검사) · `tests/offline_check.py` 가 «`.env.example` 값 없음 · 저장소에 PDF · `.env` · 인덱스 없음» 을 자동 확인 | 5-2 ③ ④ |
+| **올리지 말 것** (12-01 · 12-02 감점): `.env` · 키 · 값이 남은 `.env.example` · 학교 문서 원본 · **내 RAG 자료 원본** · 인덱스 | `.env` · RAG 자료 PDF 2건(`/data/*.pdf`) · 인덱스(`/index*/`) · `venv/` · `memo.json` · 수업 자료 사본(`old_codes/` · 안내 문서)은 `.gitignore` — 자료는 출처만([data/README.md](data/README.md)) · `.env.example` 은 키 이름만(값 모두 비움) · 커밋 기록 전체에 실제 토큰 없음(2026-12-04 검사) · `tests/offline_check.py` 가 «`.env.example` 값 없음 · 저장소에 PDF · `.env` · 인덱스 없음» 을 자동 확인 | 5-2 ③ ④ |
 | 5절 기능 확인 (기억 · 검색 판단 · 승인 — 선택 · 추가 점수) | 스레드별 기억은 있음(같은 스레드 이어 묻기 = 캡처 ③ · 다른 스레드는 이어받지 않음 = `offline_check`). 검색 판단 · 승인은 넣지 않음(앞말 갈래 · «지워» 말 검사로 대신 · 4번 표) | 2번 · 4번 |
 | 코드를 GitHub 에 올리고 링크를 **최종 보고서**(README 와 별개 · 이클래스 15주차 과제 · 12/10)에 | https://github.com/Jinseok2419342/recycle-rag-slack-bot | — |
 
@@ -607,12 +607,12 @@ Bolt app is running!
 
 ### 최종 제출 — 제출 전 마지막 확인 (14주차 안내 0절 · 마감 12/10(목) 이클래스 15주차 과제)
 
-- [ ] `build_index.py --show` 캡처 — 청크 수 · 출처가 보인다 + 파일별 Document 수(12-02) (`captures/1-index-show.png` — 2026-12-04 다시 찍는 중)
+- [x] `build_index.py --show` 캡처 — 청크 수 · 출처가 보인다 + 파일별 Document 수(12-02) (`captures/1-index-show.png` · 2026-12-04 — 명령 줄부터 끝까지 한 화면)
 - [x] 터미널 캡처 — 내 자료 질문에 📚 근거가 붙었다 · 내 MCP 도구가 호출된 질문 1개(12-01 필수) (`captures/2-terminal.png` · 2026-11-27)
 - [x] 슬랙 캡처 — 내 자료 질문 3개 이상 · 📚 근거 · 같은 스레드 이어 묻기 1개 (`captures/3-slack.png` · 2026-11-27)
 - [x] README 7번 테스트표 5문항 (자료에 없는 질문 1개 포함)
 - [x] README 6번 한계 — 틀린 답 1개 이상과 원인
-- [x] `.env` · 키 · 공개하면 안 되는 자료 원본이 저장소에 없다 — RAG 자료 PDF 2건 모두 `.gitignore` (가이드라인은 2026-12-04 에 뺌 · `offline_check` 가 확인)
+- [x] `.env` · 키 · 공개하면 안 되는 자료 원본이 저장소에 없다 — RAG 자료 PDF 2건 모두 `.gitignore` (`offline_check` 가 확인)
 - [x] `.env.example` 에는 키 이름만 있고 값은 모두 지웠다 (12-01 · `offline_check` 가 확인)
 - [x] 코드를 GitHub 에 올렸다(`main`) · 저장소 링크가 로그인 없이 열린다 (2026-11-27 확인)
 - [x] 저장소 링크를 **최종 보고서**에 적었다 — 보고서 맨 위와 쪽마다 꼬리말 · 로그인 없이 열림 (2026-12-04 확인)
@@ -621,7 +621,7 @@ Bolt app is running!
 (안내 4절 «제출 전 마지막 확인» — 0절과 겹치지 않는 것)
 
 - [x] README 5번대로 **새 폴더에서** 설치 → 실행이 된다 — 2026-11-27 GitHub 에서 새로 clone → `venv` → `pip install -r requirements.txt` → `build_index.py --check` · `tests/offline_check.py`(MCP 서버 실제로 띄움) · `questions.py` 통과 · 인덱스 456청크 · 슬랙 봇 실행.
-  2026-12-04 다시(가이드라인 PDF 를 뺀 뒤): 새로 clone → 문서 2건을 README 5-2 ③ 명령으로 받기 → `.env.example` 그대로 복사 → `--check` · `questions.py` · `offline_check` 101항목 통과
+  2026-12-04 다시: 새로 clone → 문서 2건을 README 5-2 ③ 명령으로 받기 → `.env.example` 그대로 복사 → `--check` · `questions.py` · `offline_check` 101항목 통과
 - [x] 슬랙 멘션 → 같은 스레드에 답이 달린다 (`captures/3-slack.png` · `docs/slack-memo.png`)
 - [x] RAG/MCP 가 실제로 쓰였다 — 슬랙 답 아래 📚 근거 · «🔧 MCP 도구 `add_memo(…)`» 줄
 - [x] MCP 도구가 실제로 불렸다 — 터미널 «MCP 도구 : add_memo · delete_memo · show_memos» 줄(봇 시작 · 5-3) · 도구 호출 줄 «🔧 add_memo(text=…)»(캡처 ②)
