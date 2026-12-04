@@ -286,6 +286,8 @@ ollama pull hf.co/mykor/KURE-v1-gguf:Q8_0    # 임베딩 0.6 GB
 
 아래 순서는 모델 · 가상환경 · 인덱스 · `.env` 가 하나도 없던 PC 에서 처음부터 해 본 것입니다(2026-11-17 · 2026-11-24 · 2026-11-27 세 번 · 모두 RTX 3070 8GB).
 2026-11-27 에는 새로 클론한 폴더에서 이 순서대로 다시 설치해 `--check` 15항목 · `tests/offline_check.py` ALL OK · 인덱스 456청크 · 슬랙 봇 실행까지 확인했습니다.
+2026-12-04 에는 가이드라인 PDF 를 저장소에서 뺀 뒤 GitHub 에서 **빈 폴더로 새로 clone** → ① venv · 패키지 → ③ 문서 2건 받기 → ④ `.env.example` 을 그대로 `.env` 로 복사(값이 빈 채)
+→ `--show` · `--check` 15항목 · `questions.py` · `tests/offline_check.py` 101항목 ALL OK · `git status` 깨끗함까지 다시 확인했습니다(모델이 필요한 ② · 인덱스 만들기 · 봇 실행은 이날 다시 하지 않음).
 
 ### 5-1. 확인된 환경
 
@@ -618,7 +620,8 @@ Bolt app is running!
 
 (안내 4절 «제출 전 마지막 확인» — 0절과 겹치지 않는 것)
 
-- [x] README 5번대로 **새 폴더에서** 설치 → 실행이 된다 — 2026-11-27 GitHub 에서 새로 clone → `venv` → `pip install -r requirements.txt` → `build_index.py --check` · `tests/offline_check.py`(MCP 서버 실제로 띄움) · `questions.py` 통과
+- [x] README 5번대로 **새 폴더에서** 설치 → 실행이 된다 — 2026-11-27 GitHub 에서 새로 clone → `venv` → `pip install -r requirements.txt` → `build_index.py --check` · `tests/offline_check.py`(MCP 서버 실제로 띄움) · `questions.py` 통과 · 인덱스 456청크 · 슬랙 봇 실행.
+  2026-12-04 다시(가이드라인 PDF 를 뺀 뒤): 새로 clone → 문서 2건을 README 5-2 ③ 명령으로 받기 → `.env.example` 그대로 복사 → `--check` · `questions.py` · `offline_check` 101항목 통과
 - [x] 슬랙 멘션 → 같은 스레드에 답이 달린다 (`captures/3-slack.png` · `docs/slack-memo.png`)
 - [x] RAG/MCP 가 실제로 쓰였다 — 슬랙 답 아래 📚 근거 · «🔧 MCP 도구 `add_memo(…)`» 줄
 - [x] MCP 도구가 실제로 불렸다 — 터미널 «MCP 도구 : add_memo · delete_memo · show_memos» 줄(봇 시작 · 5-3) · 도구 호출 줄 «🔧 add_memo(text=…)»(캡처 ②)
