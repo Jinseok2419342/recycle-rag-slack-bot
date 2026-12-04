@@ -3,7 +3,8 @@
     python tests/offline_check.py        (저장소 맨 위에서 · 두 PDF 가 data/ 에 있어야 한다)
 
   확인하는 것: 인덱스 저장과 manifest · 검색기(융합 · year 보정 · via) · trace 모양(이름 · 부모 자식 · 태그) ·
-              슬랙 갈래 전부(스레드 · 자리잡기 → 고침 · 검색 · 비교 · 빈 멘션 · 300자 · 이스케이프 · 오류 문구) · 평가 스크립트
+              슬랙 갈래 전부(스레드 · 자리잡기 → 고침 · 검색 · 비교 · 빈 멘션 · 300자 · 이스케이프 · 오류 문구) · 평가 스크립트 ·
+              설정(.env.example 은 값이 모두 비었고 그대로 써도 기본값으로 돎) · 저장소에 올리지 말 것(PDF · .env · 인덱스)
   확인하지 못하는 것: 실제 모델의 검색 품질 · 답 · 시간 · VRAM · 실제 슬랙 연결 · 실제 LangSmith 화면
               → 가짜 임베딩은 글자 2-gram 해시라 검색 순위에는 의미가 없다. 흐름만 본다.
   인덱스와 평가 결과는 임시 폴더에 만들고 끝나면 지운다 (index_recycle/ · eval_results/ 를 건드리지 않는다).
@@ -85,6 +86,8 @@ with tracing_context(enabled=False): chunks = b.build_chunks()
 b.save(chunks, config.INDEX_DIR, "structure")
 man = json.load(open(config.INDEX_DIR / "manifest.json", encoding="utf-8"))
 T(man["embed_model"] == "fake-embed" and man["chunks"] == len(chunks) == 456, f"manifest {man['chunks']}청크 · {man['by_doc_type']}")
+T([(n, p) for n, _, p in b.REPORT["files"]] == [("분리배출_가이드라인.pdf", 36), ("분리배출_QA사례100_2026.pdf", 52)],
+  "파일별 Document 수 (--show 맨 위 · 14주차 안내 7절): 가이드라인 36 · 사례집 52")
 
 print("== rag_backend =="); import rag_backend as rb
 rb.OllamaEmbeddings = FakeEmb; rb.ChatOllama = FakeChat
@@ -377,6 +380,35 @@ pm = next(ev.RESULT_DIR.glob("*photo.md")).read_text(encoding="utf-8")
 pj = json.loads(next(ev.RESULT_DIR.glob("*photo.json")).read_text(encoding="utf-8"))
 T("사진 적중" in pm and pj["inside"] == 1 and pj["outside"] == 1 and pj["top3"] in (0, 1) and len(pj["rows"]) == 2, f"evaluate photo: 결과 파일 · 범위 안 {pj['inside']} · 밖 {pj['outside']}")
 print("\n".join("      " + l for l in pm.splitlines()[:24]))
+
+print("== 설정 · .env.example · 저장소 (14주차 안내 4절 «올리지 말 것 · 마지막 확인») ==")
+import subprocess
+ENV_LINE = re.compile(r"^\s*#?\s*([A-Z][A-Z0-9_]*)\s*=(.*)$")            # «KEY=값» 과 주석 속 «# KEY=값» 모두
+assigned = {m.group(1): m.group(2).strip() for m in map(ENV_LINE.match, open(".env.example", encoding="utf-8").read().splitlines()) if m}
+T(assigned and all(v == "" for v in assigned.values()),
+  f".env.example: 키 {len(assigned)}개 · = 뒤 값이 모두 비어 있음" + "".join(f" — {k} 에 값" for k, v in assigned.items() if v))
+src = "".join(open(f, encoding="utf-8").read() for f in ("config.py", "memo_agent.py", "mcp_server.py", "slack_rag_bot.py"))
+read_keys = set(re.findall(r'"((?:RECYCLE|SLACK|LANGSMITH)_[A-Z_]+)"', src)) - {"LANGSMITH_PROJECT", "LANGSMITH_AGENT_ID", "LANGSMITH_AGENT_ENVIRONMENT"}
+T(read_keys and read_keys <= set(assigned), f".env.example: 코드가 읽는 키 {len(read_keys)}개가 모두 있음" + (f" — 빠짐 {sorted(read_keys - set(assigned))}" if read_keys - set(assigned) else ""))
+probe = ("from dotenv import load_dotenv; load_dotenv('.env.example', override=True); import os, config as c; "
+         "print(c.MODEL, c.EMBED_MODEL, c.INDEX_DIR.name, c.YEAR_BONUS, c.STRATEGY, c.PROMPT_VARIANT, c.REASONING, c.VISION_MODEL, "
+         "c.PHOTO_SIDE, c.PHOTO_MODE, c.PHOTO_QUERY, c.PHOTO_MAX_DIST, c.PHOTO_MIN_GAP, os.environ['LANGSMITH_PROJECT'])")
+clean_env = {k: v for k, v in os.environ.items() if not k.startswith(("RECYCLE_", "SLACK_", "LANGSMITH_"))}
+pr = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, env={**clean_env, "PYTHONUTF8": "1"}, capture_output=True, text=True, encoding="utf-8")
+want = "gemma4:e4b hf.co/mykor/KURE-v1-gguf:Q8_0 index_recycle 0.09 basic base False qwen3.5:4b 768 pick label 0.0 0.0 recycle-bot-20241499"
+T(pr.returncode == 0 and pr.stdout.strip() == want, ".env.example 을 그대로 .env 로 써도(값이 빈 키) 코드 기본값으로 돎"
+  + ("" if pr.returncode == 0 and pr.stdout.strip() == want else f" — {(pr.stdout + pr.stderr).strip()[-200:]}"))
+try:
+    ls = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    tracked = [f for f in ls.stdout.split("\0") if f] if ls.returncode == 0 else []
+except OSError:
+    tracked = []
+if tracked:
+    bad = [f for f in tracked if f.lower().endswith((".pdf", ".hwp")) or f.rsplit("/", 1)[-1] in (".env", "memo.json")
+           or f.startswith(("index", "venv/", "old_codes/"))]
+    T(not bad, f"저장소에 RAG 자료 원본(PDF) · .env · memo.json · 인덱스 · venv 가 없음 (git ls-files {len(tracked)}개)" + (f" — {bad}" if bad else ""))
+else:
+    print("  ℹ️ git 저장소가 아니라(압축 파일로 받음 등) «올리지 말 것» 검사는 건너뜀")
 import shutil; shutil.rmtree(TMP, ignore_errors=True)
 print("\nALL OK" if ok else "\nSOME FAILED")
 sys.exit(0 if ok else 1)

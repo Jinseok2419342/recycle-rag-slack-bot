@@ -105,7 +105,7 @@ def load_pdf(name: str) -> list[Document]:
     if not path.exists():
         raise SystemExit(
             f"PDF 가 없습니다: {path}\n"
-            "  → 받는 법은 README 5-2 ③ (사례집은 68MB 라 저장소에 없습니다)"
+            "  → 받는 법은 data/README.md · README 5-2 ③ (RAG 자료 원본은 저장소에 올리지 않습니다)"
         )
     return PyPDFLoader(str(path)).load()
 
@@ -445,6 +445,7 @@ def split_recursive_only(guide: list[Document], qa: list[Document]) -> list[Docu
 def build_chunks(mode: str = "structure") -> list[Document]:
     """① 적재 → ② 정리 → ③ 구역별 분할 → ④ chunk_id 부여.  mode = structure | recursive"""
     guide, qa = load_pdf(GUIDE_PDF), load_pdf(QA_PDF)                # ①
+    REPORT["files"] = [(GUIDE_PDF, GUIDE_YEAR, len(guide)), (QA_PDF, QA_YEAR, len(qa))]   # --show 의 «파일별 Document 수»
     if mode == "recursive":
         chunks = split_recursive_only(guide, qa)
     else:
@@ -465,6 +466,19 @@ def stats(chunks: list[Document]) -> dict:
         out[t] = {"count": len(lens), "avg": round(sum(lens) / len(lens)) if lens else 0,
                   "max": max(lens, default=0)}
     return out
+
+
+def print_inputs(chunks: list[Document], out_name: str, dry_run: bool) -> None:
+    """파일별 Document 수 → 청크 수 — 14주차 안내 7절(«파일별 Document 수 · 청크 수 · 청크 몇 개와 metadata»)과 같은 꼴.
+    PyPDFLoader 는 1쪽 = Document 1개라 Document 수 = 쪽 수."""
+    saved = "  (--show · --check 는 저장 안 함)" if dry_run else ""
+    print(f"입력 : {DATA_DIR.name}/   → 출력 : {out_name}/{saved}   (임베딩 {EMBED_MODEL})")
+    per_file = Counter(c.metadata["source"] for c in chunks)
+    for name, year, pages in REPORT.get("files", []):
+        print(f"  ① {name} ({year})  → Document {pages}개 (1쪽 = 1개)  → 청크 {per_file.get(name, 0)}개")
+    lens = [len(c.page_content) for c in chunks]
+    print(f"  ② 분할 → 청크 {len(chunks)}개 · 평균 {sum(lens) // len(lens)}자 · 가장 긴 것 {max(lens)}자"
+          "   (구역별은 아래 표 · metadata 의 source · page · year · item 이 슬랙 답의 «📚 근거» 가 됨)\n")
 
 
 def print_summary(chunks: list[Document], mode: str) -> None:
@@ -589,10 +603,12 @@ def main() -> None:
     ap.add_argument("--out", default=None, help="저장할 폴더 이름 (저장소 맨 위에 만듦 · index 로 시작)")
     args = ap.parse_args()
     dry_run = args.show is not None or args.check
+    out_name = args.out or (config.INDEX_DIR.name if args.mode == "structure" else "index_recursive")
 
     # 보기 · 검사는 추적에 올리지 않는다 — LangSmith 에는 «실제로 인덱스를 만든» 실행만 남긴다
     with tracing_context(enabled=False) if dry_run else tracing_context():
         chunks = build_chunks(args.mode)
+    print_inputs(chunks, out_name, dry_run)
     print_summary(chunks, args.mode)
 
     if args.check:
@@ -608,7 +624,6 @@ def main() -> None:
     if dry_run:
         return
 
-    out_name = args.out or (config.INDEX_DIR.name if args.mode == "structure" else "index_recursive")
     if not out_name.startswith("index"):
         raise SystemExit("--out 은 index 로 시작해야 합니다 (.gitignore 의 /index*/ 에 걸리게).")
     save(chunks, HERE / out_name, args.mode)
