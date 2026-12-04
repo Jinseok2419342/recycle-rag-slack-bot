@@ -18,15 +18,16 @@
 작업 브랜치 `final-14w` → `main` fast-forward · 저장소 public(로그인 없이 열림 2026-12-04 확인) ·
 빈 폴더 새 clone → README 5번대로 설치 · 검사 통과(2026-12-04).
 
-- **최종 보고서** — `C:\Users\USER\Documents\미니프로젝트_최종보고서\20241499_장진석_최종보고서.docx` · `.pdf` (20쪽 · 저장소 밖 · **커밋 안 함**).
-  만드는 스크립트도 같은 폴더의 `만들기\`(`build_report.js` — docx npm · `make.ps1` — Word COM 으로 PDF · `render.py` — 쪽 그림 검토).
-  이름 «장진석» 은 슬랙 캡처의 표시 이름에서 가져옴. 내용 = 요약 · 필수 요건 대조 · 추가한 것(자료 · 설정값 · 기능 · MCP · 3-5 스레드별 기억) ·
+- **최종 보고서** — 저장소 [`report/`](report/20241499_장진석_최종보고서.pdf) 에 PDF · Word (20쪽 · **커밋함** — 2026-12-04 사용자 결정 «GitHub 에도 올림» ·
+  README 맨 위 링크 · `offline_check` 의 PDF 검사는 `report/` 만 제외 — SPEC 13-1 t). 만드는 곳은 `C:\Users\USER\Documents\미니프로젝트_최종보고서\`,
+  스크립트는 그 안 `만들기\`(`build_report.js` — docx npm · `make.ps1` — Word COM 으로 PDF · `render.py` — 쪽 그림 검토 · `캡처\` — ① 캡처) — 저장소에는 안 둠.
+  이름 «20241499 장진석» 은 사용자가 확인함(12-04). 내용 = 요약 · 필수 요건 대조 · 추가한 것(자료 · 설정값 · 기능 · MCP · 3-5 스레드별 기억) ·
   실험 전후(4-1 ~ 4-8 · 4-7 질문 표현) · 잘 안 된 것(틀린 답 4개 · 원인) · 테스트표 · 재현 · 진행 과정과 배운 점 · 부록(A ① 캡처 그림 + 글 · B 슬랙 화면).
-  만들기: `make.ps1 -Commit <main 해시> -ShowImg` (보고서 머리에 커밋 해시가 들어감 — `main` 이 바뀌면 다시 만들 것)
-  PC 초기화(함정 30)로 사라질 수 있음 — 사용자에게 사본 보관을 안내함. 저장소의 숫자를 바꾸면 보고서도 같이 고칠 것
+  만들기: `make.ps1 -Commit <해시> -ShowImg` → 나온 PDF · docx 를 `report/` 로 복사해 커밋. 머리의 해시 = 보고서가 설명하는 코드의 커밋
+  (보고서를 넣는 커밋 바로 앞 · 지금 `e58a962`). 코드 · 숫자를 바꾸면 보고서도 다시 만들 것. 만드는 폴더는 PC 초기화(함정 30)로 사라질 수 있음 — 사본은 `report/`
 - **14주차 결정 (2026-12-04 사용자)**: 보고서 형식 Word + PDF · RAG 자료 PDF 는 저장소 밖(`/data/*.pdf`) · 커밋 기록은 다시 쓰지 않음 ·
-  5절 추가 점수 기능(기억 · 검색 판단 · 승인)은 처음엔 «필수만» 으로 정함 → 보고서 3-5 는 이미 있는 «스레드별 기억» 만 적음(다른 스레드 장면은 `offline_check` 로만 확인).
-  12-04 오후 사용자가 «점수를 최대로» 를 목표로 줘서 5절을 다시 논의함(결정은 아래 줄에 적을 것) · 모델은 이날 아직 pull 안 함
+  5절 추가 점수 기능(기억 · 검색 판단 · 승인)은 **새로 만들지 않음** — 12-04 오후 다시 물어 확정(승인 · 기억 장면 찍기 안 함).
+  보고서 3-5 · README 대조표는 이미 있는 «스레드별 기억» 만 적음(다른 스레드 장면은 `offline_check` 로 확인) · 모델은 이날 pull 안 함(필요 없었음)
 - **① 캡처** — ✅ 2026-12-04 Claude 가 다시 찍음(사용자 요청): Windows Terminal 새 창 하나를 띄워 실제로 `build_index.py --show` 를 실행 →
   글자를 두 단계 줄여(Ctrl+− · 그 창이 맨 앞일 때만) 명령 줄부터 끝까지 한 화면 → 그 창만 `PrintWindow` 로 찍고 탭 줄 · 빈 곳만 자름(1904×871).
   다시 찍어야 하면 같은 방법(스크립트는 보고서 `만들기\캡처\`) — conhost 는 한글 코드 페이지라 돋움체로 고정돼 `\` 가 `₩` · 📚 가 깨져서 안 씀
@@ -322,6 +323,7 @@ recycle-rag-slack-bot/             ← git 저장소 맨 위 (github.com/Jinseok
 ├── docs/*.png                     ← 추가 자료 캡처 — trace-build(11-17) · slack-thread(옛 · 안 씀) + 2026-11-27: trace-rag · trace-retriever · trace-photo · slack-compare · slack-photo · slack-memo
 ├── photos/                        ← 사진 평가 세트 24장 (AI 생성 · prep-photos 로 1280px · 메타데이터 삭제) — 파일 이름 = 문항 id · out_* = 범위 밖
 ├── photos_raw/ · captures_raw/    ← 원본 사진 · 캡처를 잠시 두는 곳 (gitignore)
+├── report/                        ← 최종 보고서 PDF · Word (이클래스 15주차 과제 제출본 사본 · 2026-12-04 · 만드는 법은 맨 위 «▶»)
 ├── captures/                      ← 11-25 제출 캡처 3종 (1-index-show · 2-terminal · 3-slack) — 커밋함 · 사진 슬랙 화면은 docs/slack-photo.png
 ├── old_codes/                     ← 수업 실습 코드 사본 (사용자가 넣음 · gitignore) — 13주차 기준 코드 = old_codes/11-27/slack_bot/
 ├── scratch_eval.py                ← 10주차 생성 모델 비교 스크립트 (CONTEXT 부록 C 재현용 · 2026-11-24 reasoning=False 한 줄만 추가)
